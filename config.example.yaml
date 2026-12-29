@@ -1,0 +1,59 @@
+# fluxgate-llm example configuration. Every field shown here is optional;
+# omitted fields fall back to the defaults in internal/config.
+server:
+  listen_addr: ":8080"
+  admin_addr: ":9090"
+  read_header_timeout: 5s
+  shutdown_grace: 30s
+
+buffer:
+  slots: 128
+  max_buffered_bytes: 262144
+  max_coalesced_chunk_bytes: 4096
+  max_client_stall: 3s
+  write_flush_timeout: 3s
+  coalesce_watermark: 0.70
+  recover_watermark: 0.85
+
+limits:
+  default_output_reserve: 512
+  max_output_reserve_cap: 4096
+
+tiers:
+  free:       { rpm: 60,   burst_rpm: 10,   tpm: 40000,   burst_tpm: 20000 }
+  pro:        { rpm: 600,  burst_rpm: 100,  tpm: 400000,  burst_tpm: 200000 }
+  enterprise: { rpm: 6000, burst_rpm: 1000, tpm: 4000000, burst_tpm: 2000000 }
+
+tenants:
+  acme: pro
+  demo: free
+
+upstreams:
+  - name: primary-openai
+    provider: openai
+    base_url: http://127.0.0.1:9001
+    api_key_env: OPENAI_API_KEY
+    model: gpt-mock
+    ttft_timeout: 2s
+    priority: 1
+  - name: secondary-anthropic
+    provider: anthropic
+    base_url: http://127.0.0.1:9002
+    api_key_env: ANTHROPIC_API_KEY
+    model: claude-mock
+    ttft_timeout: 2s
+    priority: 2
+
+breaker:
+  window: 10s
+  buckets: 10
+  min_samples: 10
+  failure_threshold: 0.40
+  consecutive_failures: 5
+  open_cooldown: 15s
+  half_open_max_probes: 2
+
+telemetry:
+  metrics_enabled: true
+  otlp_endpoint: ""
+  service_name: fluxgate
