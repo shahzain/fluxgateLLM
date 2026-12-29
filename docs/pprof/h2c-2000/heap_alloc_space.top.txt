@@ -1,0 +1,33 @@
+File: fluxgate.exe
+Build ID: C:\Users\Emumba\Downloads\fluxgate-llm\bin\fluxgate.exe2026-12-29 16:54:36.0819063 +0500 PKT
+Type: alloc_space
+Time: 2026-12-29 16:55:02 PKT
+Showing nodes accounting for 1664.85MB, 90.74% of 1834.66MB total
+Dropped 240 nodes (cum <= 9.17MB)
+Showing top 25 nodes out of 110
+      flat  flat%   sum%        cum   cum%
+  393.55MB 21.45% 21.45%  1117.58MB 60.91%  encoding/json.Unmarshal
+  372.52MB 20.30% 41.76%   597.53MB 32.57%  encoding/json.(*decodeState).object
+  147.51MB  8.04% 49.80%   147.51MB  8.04%  net/http.(*http2frameCache).getDataFrame
+     131MB  7.14% 56.94%      131MB  7.14%  encoding/json.(*scanner).pushParseState
+     112MB  6.10% 63.04%   112.50MB  6.13%  encoding/json.(*decodeState).literalStore
+  105.51MB  5.75% 68.79%   105.51MB  5.75%  reflect.growslice
+   65.50MB  3.57% 72.36%    65.50MB  3.57%  net/http.(*http2responseWriter).SetWriteDeadline
+   50.50MB  2.75% 75.11%    50.50MB  2.75%  net/http.(*http2serverConn).startFrameWrite
+   46.39MB  2.53% 77.64%    48.39MB  2.64%  github.com/fluxgate-llm/fluxgate-llm/internal/buffer.NewRing
+   30.03MB  1.64% 79.28%    30.03MB  1.64%  net/http.init.func1
+   27.32MB  1.49% 80.77%    32.73MB  1.78%  compress/flate.NewWriter
+   26.41MB  1.44% 82.21%    26.41MB  1.44%  github.com/fluxgate-llm/fluxgate-llm/internal/protocol.init.func1
+   25.51MB  1.39% 83.60%    25.51MB  1.39%  net/http.(*http2Framer).readMetaFrame.func1
+   16.01MB  0.87% 84.47%    18.01MB  0.98%  net/textproto.MIMEHeader.Set (inline)
+      15MB  0.82% 85.29%   152.44MB  8.31%  github.com/fluxgate-llm/fluxgate-llm/internal/router.(*Router).attempt
+   13.51MB  0.74% 86.03%    13.51MB  0.74%  github.com/fluxgate-llm/fluxgate-llm/internal/protocol.NewCodec
+   13.50MB  0.74% 86.76%       16MB  0.87%  context.(*cancelCtx).propagateCancel
+   13.01MB  0.71% 87.47%    13.01MB  0.71%  net/http.http2cloneHeader (inline)
+   12.05MB  0.66% 88.13%    12.05MB  0.66%  github.com/fluxgate-llm/fluxgate-llm/internal/buffer.(*Ring).materializeLocked (inline)
+   11.50MB  0.63% 88.75%    11.50MB  0.63%  net/http.(*Request).WithContext
+    9.50MB  0.52% 89.27%     9.50MB  0.52%  net/http.(*http2clientConnReadLoop).handleResponse
+    8.50MB  0.46% 89.74%    15.50MB  0.84%  github.com/fluxgate-llm/fluxgate-llm/internal/protocol.(*openAICodec).EncodeRequest
+       7MB  0.38% 90.12%    11.50MB  0.63%  github.com/fluxgate-llm/fluxgate-llm/internal/protocol.AppendClientFrame
+    6.50MB  0.35% 90.47%   340.36MB 18.55%  github.com/fluxgate-llm/fluxgate-llm/internal/proxy.(*Handler).chat
+    5.01MB  0.27% 90.74%    17.05MB  0.93%  github.com/fluxgate-llm/fluxgate-llm/internal/buffer.(*Ring).pushLocked

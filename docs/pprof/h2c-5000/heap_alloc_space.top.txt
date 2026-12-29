@@ -1,0 +1,33 @@
+File: fluxgate.exe
+Build ID: C:\Users\Emumba\Downloads\fluxgate-llm\bin\fluxgate.exe2026-12-29 16:55:31.3325006 +0500 PKT
+Type: alloc_space
+Time: 2026-12-29 16:55:57 PKT
+Showing nodes accounting for 1584.32MB, 88.98% of 1780.46MB total
+Dropped 212 nodes (cum <= 8.90MB)
+Showing top 25 nodes out of 116
+      flat  flat%   sum%        cum   cum%
+  321.04MB 18.03% 18.03%   872.06MB 48.98%  encoding/json.Unmarshal
+  286.51MB 16.09% 34.12%   456.02MB 25.61%  encoding/json.(*decodeState).object
+  115.01MB  6.46% 40.58%   115.01MB  6.46%  net/http.(*http2frameCache).getDataFrame
+   99.50MB  5.59% 46.17%    99.50MB  5.59%  encoding/json.(*scanner).pushParseState
+   97.50MB  5.48% 51.65%    97.50MB  5.48%  net/http.(*http2responseWriter).SetWriteDeadline
+   91.77MB  5.15% 56.80%    94.77MB  5.32%  github.com/fluxgate-llm/fluxgate-llm/internal/buffer.NewRing
+   90.91MB  5.11% 61.91%    90.91MB  5.11%  github.com/fluxgate-llm/fluxgate-llm/internal/protocol.init.func1
+      86MB  4.83% 66.74%       87MB  4.89%  encoding/json.(*decodeState).literalStore
+      78MB  4.38% 71.12%       78MB  4.38%  reflect.growslice
+      67MB  3.76% 74.88%    67.50MB  3.79%  net/http.(*http2serverConn).startFrameWrite
+   37.54MB  2.11% 76.99%    37.54MB  2.11%  net/http.init.func1
+   32.51MB  1.83% 78.82%    32.51MB  1.83%  net/http.(*http2Framer).readMetaFrame.func1
+   22.08MB  1.24% 80.06%    22.08MB  1.24%  bufio.NewWriterSize
+   20.51MB  1.15% 81.21%    23.51MB  1.32%  net/textproto.MIMEHeader.Set (inline)
+   17.51MB  0.98% 82.19%    17.51MB  0.98%  net/http.(*Request).WithContext
+   16.01MB   0.9% 83.09%    16.01MB   0.9%  github.com/fluxgate-llm/fluxgate-llm/internal/protocol.NewCodec
+   15.87MB  0.89% 83.98%    21.80MB  1.22%  compress/flate.NewWriter
+      15MB  0.84% 84.83%       15MB  0.84%  net/http.(*http2clientConnReadLoop).handleResponse
+   14.50MB  0.81% 85.64%   233.95MB 13.14%  github.com/fluxgate-llm/fluxgate-llm/internal/router.(*Router).attempt
+   12.52MB   0.7% 86.34%    12.52MB   0.7%  runtime.mallocgc
+   10.50MB  0.59% 86.93%    10.50MB  0.59%  time.newTimer
+   10.01MB  0.56% 87.49%    13.51MB  0.76%  context.(*cancelCtx).propagateCancel
+    9.50MB  0.53% 88.03%     9.50MB  0.53%  net/http.(*http2ClientConn).roundTrip
+       9MB  0.51% 88.53%       11MB  0.62%  net/http.NewRequestWithContext
+       8MB  0.45% 88.98%        9MB  0.51%  go.opentelemetry.io/otel/internal/global.(*tracer).newSpan

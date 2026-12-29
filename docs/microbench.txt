@@ -1,0 +1,38 @@
+goos: windows
+goarch: amd64
+pkg: github.com/fluxgate-llm/fluxgate-llm/internal/buffer
+cpu: 13th Gen Intel(R) Core(TM) i7-1355U
+BenchmarkRingPushPop-12     	33220843	        38.14 ns/op	       0 B/op	       0 allocs/op
+BenchmarkRingCoalesce-12    	46419687	        30.08 ns/op	       8 B/op	       0 allocs/op
+ok  	github.com/fluxgate-llm/fluxgate-llm/internal/buffer	2.754s
+ok  	github.com/fluxgate-llm/fluxgate-llm/internal/config	0.023s
+ok  	github.com/fluxgate-llm/fluxgate-llm/internal/httpx	0.029s
+ok  	github.com/fluxgate-llm/fluxgate-llm/internal/loadgen	0.367s
+ok  	github.com/fluxgate-llm/fluxgate-llm/internal/mockupstream	0.025s
+goos: windows
+goarch: amd64
+pkg: github.com/fluxgate-llm/fluxgate-llm/internal/protocol
+cpu: 13th Gen Intel(R) Core(TM) i7-1355U
+BenchmarkSSEScanner-12         	    1036	   1227121 ns/op	 800.01 MB/s	     10001 events/op	    3591 B/op	      30 allocs/op
+BenchmarkSSEScannerCRLF-12     	     916	   1375988 ns/op	 728.28 MB/s	     10001 events/op	    2878 B/op	      33 allocs/op
+BenchmarkOpenAIDecode-12       	  881794	      1426 ns/op	     448 B/op	      12 allocs/op
+BenchmarkAnthropicDecode-12    	 1000000	      1155 ns/op	     312 B/op	       9 allocs/op
+BenchmarkEncodeClient-12       	15764415	        74.39 ns/op	       0 B/op	       0 allocs/op
+ok  	github.com/fluxgate-llm/fluxgate-llm/internal/protocol	6.501s
+ok  	github.com/fluxgate-llm/fluxgate-llm/internal/proxy	0.030s
+goos: windows
+goarch: amd64
+pkg: github.com/fluxgate-llm/fluxgate-llm/internal/ratelimit
+cpu: 13th Gen Intel(R) Core(TM) i7-1355U
+BenchmarkEstimator/small-12          	31656589	        37.85 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEstimator/20msgs_tools_nonascii-12         	 1752704	       672.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkReserveOutput-12                           	1000000000	         0.1204 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFNV1a-12                                   	654119919	         1.796 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAcquireCommit-12                           	10517154	       130.8 ns/op	      80 B/op	       1 allocs/op
+BenchmarkAcquireCommitParallel/tenants=1-12         	 3227959	       386.4 ns/op	      80 B/op	       1 allocs/op
+BenchmarkAcquireCommitParallel/tenants=1000-12      	10927219	       135.0 ns/op	      80 B/op	       1 allocs/op
+BenchmarkAcquireCommitParallel/tenants=10000-12     	 8461250	       171.0 ns/op	      80 B/op	       1 allocs/op
+BenchmarkAcquireReject-12                           	15691102	        73.71 ns/op	       0 B/op	       0 allocs/op
+ok  	github.com/fluxgate-llm/fluxgate-llm/internal/ratelimit	12.901s
+ok  	github.com/fluxgate-llm/fluxgate-llm/internal/router	0.026s
+ok  	github.com/fluxgate-llm/fluxgate-llm/internal/telemetry	0.031s

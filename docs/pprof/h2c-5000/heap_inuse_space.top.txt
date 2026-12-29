@@ -1,0 +1,33 @@
+File: fluxgate.exe
+Build ID: C:\Users\Emumba\Downloads\fluxgate-llm\bin\fluxgate.exe2026-12-29 16:55:31.3325006 +0500 PKT
+Type: inuse_space
+Time: 2026-12-29 16:55:56 PKT
+Showing nodes accounting for 275.70MB, 92.57% of 297.83MB total
+Dropped 87 nodes (cum <= 1.49MB)
+Showing top 25 nodes out of 118
+      flat  flat%   sum%        cum   cum%
+   89.73MB 30.13% 30.13%    92.73MB 31.14%  github.com/fluxgate-llm/fluxgate-llm/internal/buffer.NewRing
+   87.86MB 29.50% 59.63%    87.86MB 29.50%  github.com/fluxgate-llm/fluxgate-llm/internal/protocol.init.func1
+   20.58MB  6.91% 66.54%    20.58MB  6.91%  bufio.NewWriterSize (inline)
+   12.01MB  4.03% 70.57%    12.01MB  4.03%  runtime.mallocgc
+    6.50MB  2.18% 72.75%     6.50MB  2.18%  net/http.(*Request).WithContext (inline)
+       6MB  2.02% 74.77%     8.50MB  2.86%  net/textproto.MIMEHeader.Set (inline)
+    4.50MB  1.51% 76.28%     4.50MB  1.51%  net/http.(*http2ClientConn).roundTrip
+       4MB  1.34% 77.62%        4MB  1.34%  net/http.init.func1
+       4MB  1.34% 78.97%        4MB  1.34%  net/http.(*http2clientConnReadLoop).handleResponse
+    3.50MB  1.18% 80.14%     3.50MB  1.18%  github.com/fluxgate-llm/fluxgate-llm/internal/protocol.NewCodec
+    3.50MB  1.18% 81.32%     3.50MB  1.18%  net/textproto.MIMEHeader.Add (inline)
+    3.01MB  1.01% 82.33%     5.01MB  1.68%  context.(*cancelCtx).propagateCancel
+       3MB  1.01% 83.33%        3MB  1.01%  github.com/fluxgate-llm/fluxgate-llm/internal/buffer.init.func1
+       3MB  1.01% 84.34%        3MB  1.01%  net/url.parse
+    2.50MB  0.84% 85.18%        3MB  1.01%  net/http.NewRequestWithContext
+    2.50MB  0.84% 86.02%    31.08MB 10.43%  net/http.(*http2serverConn).newWriterAndRequest
+    2.50MB  0.84% 86.86%     2.50MB  0.84%  context.(*cancelCtx).Done
+    2.50MB  0.84% 87.70%     2.50MB  0.84%  go.opentelemetry.io/otel/internal/global.(*tracer).newSpan
+    2.50MB  0.84% 88.54%     2.50MB  0.84%  net/textproto.canonicalMIMEHeaderKey
+    2.50MB  0.84% 89.38%     2.50MB  0.84%  encoding/json.(*decodeState).literalStore
+       2MB  0.67% 90.05%        2MB  0.67%  net/http.http2cloneHeader
+       2MB  0.67% 90.72%        3MB  1.01%  net/http.(*http2clientStream).writeRequest
+       2MB  0.67% 91.39%        3MB  1.01%  net/http.(*http2serverConn).writeDataFromHandler
+       2MB  0.67% 92.07%        2MB  0.67%  time.newTimer
+    1.50MB   0.5% 92.57%   110.87MB 37.23%  github.com/fluxgate-llm/fluxgate-llm/internal/router.(*Router).attempt

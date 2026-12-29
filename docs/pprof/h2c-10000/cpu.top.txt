@@ -1,0 +1,34 @@
+File: fluxgate.exe
+Build ID: C:\Users\Emumba\Downloads\fluxgate-llm\bin\fluxgate.exe2026-12-29 16:57:41.069499 +0500 PKT
+Type: cpu
+Time: 2026-12-29 16:57:56 PKT
+Duration: 20.01s, Total samples = 46.65s (233.12%)
+Showing nodes accounting for 36.05s, 77.28% of 46.65s total
+Dropped 639 nodes (cum <= 0.23s)
+Showing top 25 nodes out of 168
+      flat  flat%   sum%        cum   cum%
+     9.24s 19.81% 19.81%      9.24s 19.81%  runtime.semasleep
+     8.83s 18.93% 38.74%      8.89s 19.06%  runtime.cgocall
+     7.60s 16.29% 55.03%      7.62s 16.33%  net/http.(*http2writeQueue).empty (inline)
+     2.53s  5.42% 60.45%      2.53s  5.42%  runtime.lock2.osyield.func1
+     2.40s  5.14% 65.59%      2.40s  5.14%  runtime.runqgrab.osyield.func1
+     0.80s  1.71% 67.31%      8.54s 18.31%  net/http.(*http2writeQueue).consume
+     0.77s  1.65% 68.96%      8.27s 17.73%  runtime.selectgo
+     0.48s  1.03% 69.99%     10.93s 23.43%  runtime.lock2
+     0.47s  1.01% 71.00%      9.01s 19.31%  net/http.(*http2roundRobinWriteScheduler).Pop
+     0.31s  0.66% 71.66%      0.31s  0.66%  runtime.memmove
+     0.28s   0.6% 72.26%      0.31s  0.66%  runtime.netpoll
+     0.27s  0.58% 72.84%      0.63s  1.35%  encoding/json.checkValid
+     0.26s  0.56% 73.40%      0.85s  1.82%  internal/sync.(*Mutex).Lock (inline)
+     0.25s  0.54% 73.93%      6.89s 14.77%  runtime.sellock
+     0.22s  0.47% 74.41%      0.38s  0.81%  runtime.tryDeferToSpanScan
+     0.20s  0.43% 74.83%      1.83s  3.92%  encoding/json.(*decodeState).object
+     0.17s  0.36% 75.20%      2.02s  4.33%  github.com/fluxgate-llm/fluxgate-llm/internal/protocol.(*anthropicCodec).Decode
+     0.16s  0.34% 75.54%      3.93s  8.42%  net/http.(*http2responseWriter).SetWriteDeadline
+     0.15s  0.32% 75.86%      0.26s  0.56%  runtime.unlock2
+     0.13s  0.28% 76.14%      4.09s  8.77%  runtime.schedule
+     0.12s  0.26% 76.40%      4.11s  8.81%  net/http.(*ResponseController).SetWriteDeadline
+     0.11s  0.24% 76.63%      8.53s 18.29%  github.com/fluxgate-llm/fluxgate-llm/internal/buffer.Run
+     0.11s  0.24% 76.87%      0.42s   0.9%  internal/sync.(*Mutex).Unlock (inline)
+     0.10s  0.21% 77.08%     11.44s 24.52%  net/http.(*http2serverConn).serve
+     0.09s  0.19% 77.28%      5.99s 12.84%  github.com/fluxgate-llm/fluxgate-llm/internal/router.(*Stream).pump

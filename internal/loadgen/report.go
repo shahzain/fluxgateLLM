@@ -221,6 +221,14 @@ func Run(ctx context.Context, cfg Config) (*Report, error) {
 		case <-ctx.Done():
 		}
 	}
+	// heap_inuse still counts garbage that no GC cycle has swept yet, so force
+	// one (best effort; the admin listener exposes pprof) before the final
+	// scrape: the assertion is about live heap retained after the drain.
+	if _, err := httpGet(ctx, ctl, cfg.Admin+"/debug/pprof/heap?gc=1"); err == nil {
+		if m, err := Scrape(ctx, ctl, cfg.Admin+"/metrics"); err == nil {
+			post = snapshot(m)
+		}
+	}
 	rep.Settled = time.Since(drainStart)
 	rep.Post = post
 	if !post.OK {
