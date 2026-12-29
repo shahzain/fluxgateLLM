@@ -646,3 +646,57 @@ func assertNoLeak(t testing.TB, base int) {
 	}
 	t.Fatalf("goroutine leak: %d > baseline %d", runtime.NumGoroutine(), base)
 }
+
+func TestCancelRefundsFullReservation(t *testing.T) {
+	s, _ := newTest(t, tpmTier, nil)
+	l, _, ok := s.Acquire("a", 100, 900)
+	if !ok || tokens(s, "a") != 9000 {
+		t.Fatal("reserve")
+	}
+	l.Cancel()
+	if got := tokens(s, "a"); got != 10000 {
+		t.Fatalf("balance %d, want fully restored 10000", got)
+	}
+	st := s.Stats()
+	if st.Reserved != 1000 || st.Refunded != 1000 || st.Overdrafted != 0 {
+		t.Fatalf("%+v", st)
+	}
+	// Idempotent and mutually exclusive with Commit (deferred Commit is a no-op).
+	l.Cancel()
+	l.Commit(0, 500)
+	if got := tokens(s, "a"); got != 10000 || s.Stats().Overdrafted != 0 {
+		t.Fatalf("second call changed state: balance %d %+v", got, s.Stats())
+	}
+	// Commit first, then Cancel: Cancel must not refund again.
+	l2, _, _ := s.Acquire("a", 100, 900)
+	l2.Commit(0, 0) // refunds 900
+	l2.Cancel()
+	if got := tokens(s, "a"); got != 9900 {
+		t.Fatalf("balance %d, want 9900 (prompt stays charged after Commit)", got)
+	}
+	var nilLease *Lease
+	nilLease.Cancel() // nil-safe
+}
+
+func TestCancelRefundCappedAtBurst(t *testing.T) {
+	s, clk := newTest(t, tpmTier, nil)
+	l, _, _ := s.Acquire("a", 100, 900)
+	clk.Advance(time.Minute) // bucket refills to burst while the lease is outstanding
+	l.Cancel()
+	if got := tokens(s, "a"); got != 10000 {
+		t.Fatalf("balance %d exceeds burst", got)
+	}
+	if st := s.Stats(); st.Refunded != 0 {
+		t.Fatalf("nothing could land above burst, Refunded=%d", st.Refunded)
+	}
+}
+
+func TestCancelKeepsRPMConsumed(t *testing.T) {
+	s, _ := newTest(t, slowTier, nil) // RPM-bound: 60/min refill, burst 10
+	l, _, _ := s.Acquire("a", 10, 10)
+	l.Cancel()
+	h, _ := s.Snapshot("a")
+	if h.RemainingRequests != 9 {
+		t.Fatalf("RemainingRequests = %d, want 9 (the request still arrived)", h.RemainingRequests)
+	}
+}

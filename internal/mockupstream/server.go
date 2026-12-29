@@ -1,4 +1,4 @@
-package main
+package mockupstream
 
 import (
 	"encoding/json"
@@ -15,9 +15,9 @@ import (
 
 // Wire formats the mock can speak.
 const (
-	formatOpenAI    = "openai"
-	formatAnthropic = "anthropic"
-	formatGemini    = "gemini"
+	FormatOpenAI    = "openai"
+	FormatAnthropic = "anthropic"
+	FormatGemini    = "gemini"
 )
 
 // Options are the server-wide defaults; per-request X-Mock-* headers override them.
@@ -37,7 +37,7 @@ type Options struct {
 // DefaultOptions mirrors the CLI defaults.
 func DefaultOptions() Options {
 	return Options{
-		Provider:       formatOpenAI,
+		Provider:       FormatOpenAI,
 		TTFT:           120 * time.Millisecond,
 		TTFTJitter:     40 * time.Millisecond,
 		TPS:            100,
@@ -80,14 +80,14 @@ func (s *Server) Stats() *Stats { return &s.stats }
 // Handler returns the HTTP handler.
 func (s *Server) Handler() http.Handler {
 	mux := http.NewServeMux()
-	mux.HandleFunc("POST /v1/chat/completions", func(w http.ResponseWriter, r *http.Request) { s.serve(w, r, formatOpenAI) })
-	mux.HandleFunc("POST /v1/messages", func(w http.ResponseWriter, r *http.Request) { s.serve(w, r, formatAnthropic) })
+	mux.HandleFunc("POST /v1/chat/completions", func(w http.ResponseWriter, r *http.Request) { s.serve(w, r, FormatOpenAI) })
+	mux.HandleFunc("POST /v1/messages", func(w http.ResponseWriter, r *http.Request) { s.serve(w, r, FormatAnthropic) })
 	mux.HandleFunc("POST /v1beta/models/{model}", func(w http.ResponseWriter, r *http.Request) {
 		if !strings.HasSuffix(r.PathValue("model"), ":streamGenerateContent") {
 			http.NotFound(w, r)
 			return
 		}
-		s.serve(w, r, formatGemini)
+		s.serve(w, r, FormatGemini)
 	})
 	mux.HandleFunc("POST /stream", func(w http.ResponseWriter, r *http.Request) { s.serve(w, r, s.opts.Provider) })
 	mux.HandleFunc("GET /stats", s.handleStats)
@@ -180,7 +180,7 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, routeFormat strin
 		format = f
 	}
 	switch format {
-	case formatOpenAI, formatAnthropic, formatGemini:
+	case FormatOpenAI, FormatAnthropic, FormatGemini:
 	default:
 		http.Error(w, "unknown X-Mock-Format", http.StatusBadRequest)
 		return
@@ -315,11 +315,11 @@ func newGenerator(format string, tokens, promptTokens int) *generator {
 
 func (g *generator) start(b []byte) []byte {
 	switch g.format {
-	case formatAnthropic:
+	case FormatAnthropic:
 		b = fmt.Appendf(b, "event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"id\":\"msg_mock\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"mock-claude\",\"usage\":{\"input_tokens\":%d,\"output_tokens\":1}}}\n\n", g.promptTokens)
 		b = append(b, "event: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"text\",\"text\":\"\"}}\n\n"...)
 		b = append(b, "event: ping\ndata: {\"type\":\"ping\"}\n\n"...)
-	case formatGemini:
+	case FormatGemini:
 		// Gemini has no preamble frame.
 	default:
 		b = append(b, `data: {"id":"chatcmpl-mock","object":"chat.completion.chunk","model":"mock-gpt","choices":[{"index":0,"delta":{"role":"assistant","content":""},"finish_reason":null}]}`+"\n\n"...)
@@ -330,9 +330,9 @@ func (g *generator) start(b []byte) []byte {
 func (g *generator) token(b []byte, i int) []byte {
 	txt := tokenText(i)
 	switch g.format {
-	case formatAnthropic:
+	case FormatAnthropic:
 		return fmt.Appendf(b, "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":%q}}\n\n", txt)
-	case formatGemini:
+	case FormatGemini:
 		return fmt.Appendf(b, "data: {\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":%q}]},\"index\":0}],\"modelVersion\":\"mock-gemini\",\"responseId\":\"resp_mock\"}\n\n", txt)
 	default:
 		return fmt.Appendf(b, "data: {\"id\":\"chatcmpl-mock\",\"object\":\"chat.completion.chunk\",\"model\":\"mock-gpt\",\"choices\":[{\"index\":0,\"delta\":{\"content\":%q},\"finish_reason\":null}]}\n\n", txt)
@@ -341,11 +341,11 @@ func (g *generator) token(b []byte, i int) []byte {
 
 func (g *generator) finish(b []byte, n int) []byte {
 	switch g.format {
-	case formatAnthropic:
+	case FormatAnthropic:
 		b = append(b, "event: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":0}\n\n"...)
 		b = fmt.Appendf(b, "event: message_delta\ndata: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"end_turn\"},\"usage\":{\"output_tokens\":%d}}\n\n", n)
 		b = append(b, "event: message_stop\ndata: {\"type\":\"message_stop\"}\n\n"...)
-	case formatGemini:
+	case FormatGemini:
 		b = fmt.Appendf(b, "data: {\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"\"}]},\"finishReason\":\"STOP\",\"index\":0}],\"usageMetadata\":{\"promptTokenCount\":%d,\"candidatesTokenCount\":%d,\"totalTokenCount\":%d},\"modelVersion\":\"mock-gemini\",\"responseId\":\"resp_mock\"}\n\n", g.promptTokens, n, g.promptTokens+n)
 	default:
 		b = append(b, `data: {"id":"chatcmpl-mock","object":"chat.completion.chunk","model":"mock-gpt","choices":[{"index":0,"delta":{},"finish_reason":"stop"}]}`+"\n\n"...)

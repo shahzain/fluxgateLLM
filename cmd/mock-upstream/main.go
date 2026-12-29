@@ -18,6 +18,8 @@ import (
 	"os/signal"
 	"syscall"
 	"time"
+
+	"github.com/fluxgate-llm/fluxgate-llm/internal/mockupstream"
 )
 
 func main() {
@@ -28,7 +30,7 @@ func main() {
 }
 
 func run(args []string) error {
-	opts := DefaultOptions()
+	opts := mockupstream.DefaultOptions()
 	fs := flag.NewFlagSet("mock-upstream", flag.ContinueOnError)
 	addr := fs.String("addr", ":9001", "listen address")
 	fs.StringVar(&opts.Provider, "provider", opts.Provider, "default wire format for POST /stream: openai|anthropic|gemini (typed routes always use their own format)")
@@ -45,7 +47,7 @@ func run(args []string) error {
 	opts.TTFT = time.Duration(*ttftMs) * time.Millisecond
 	opts.TTFTJitter = time.Duration(*jitterMs) * time.Millisecond
 	switch opts.Provider {
-	case formatOpenAI, formatAnthropic, formatGemini:
+	case mockupstream.FormatOpenAI, mockupstream.FormatAnthropic, mockupstream.FormatGemini:
 	default:
 		return fmt.Errorf("invalid --provider %q", opts.Provider)
 	}
@@ -55,7 +57,7 @@ func run(args []string) error {
 
 	srv := &http.Server{
 		Addr:              *addr,
-		Handler:           NewServer(opts).Handler(),
+		Handler:           mockupstream.NewServer(opts).Handler(),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)

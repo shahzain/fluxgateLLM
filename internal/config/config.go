@@ -8,6 +8,7 @@ import (
 	"io"
 	"os"
 	"strconv"
+	"strings"
 	"time"
 
 	"gopkg.in/yaml.v3"
@@ -19,6 +20,7 @@ type ServerConfig struct {
 	AdminAddr         string        `yaml:"admin_addr"`
 	ReadHeaderTimeout time.Duration `yaml:"read_header_timeout"`
 	ShutdownGrace     time.Duration `yaml:"shutdown_grace"`
+	MaxRequestBytes   int64         `yaml:"max_request_bytes"`
 }
 
 // BufferConfig configures the per-stream ring buffer and backpressure.
@@ -68,6 +70,13 @@ type BreakerConfig struct {
 	HalfOpenMaxProbes   int           `yaml:"half_open_max_probes"`
 }
 
+// RouterConfig tunes the upstream router.
+type RouterConfig struct {
+	// StreamIdleTimeout aborts a committed upstream stream that sends no SSE
+	// frame (not even a keep-alive) for this long.
+	StreamIdleTimeout time.Duration `yaml:"stream_idle_timeout"`
+}
+
 // TelemetryConfig configures metrics and tracing.
 type TelemetryConfig struct {
 	MetricsEnabled bool   `yaml:"metrics_enabled"`
@@ -84,6 +93,7 @@ type Config struct {
 	Limits    LimitConfig           `yaml:"limits"`
 	Upstreams []UpstreamConfig      `yaml:"upstreams"`
 	Breaker   BreakerConfig         `yaml:"breaker"`
+	Router    RouterConfig          `yaml:"router"`
 	Telemetry TelemetryConfig       `yaml:"telemetry"`
 }
 
@@ -95,6 +105,7 @@ func Default() Config {
 			AdminAddr:         ":9090",
 			ReadHeaderTimeout: 5 * time.Second,
 			ShutdownGrace:     30 * time.Second,
+			MaxRequestBytes:   4 << 20,
 		},
 		Buffer: BufferConfig{
 			Slots:                  128,
@@ -124,6 +135,7 @@ func Default() Config {
 			OpenCooldown:        15 * time.Second,
 			HalfOpenMaxProbes:   2,
 		},
+		Router:    RouterConfig{StreamIdleTimeout: 30 * time.Second},
 		Telemetry: TelemetryConfig{MetricsEnabled: true, ServiceName: "fluxgate"},
 	}
 }
@@ -228,7 +240,13 @@ func (c *Config) Validate() error {
 			bad("tier %q: rpm, tpm, burst_tpm must be > 0 and burst_rpm >= 1", name)
 		}
 	}
+	if c.Server.MaxRequestBytes <= 0 {
+		bad("server.max_request_bytes must be > 0")
+	}
 	for tenant, tier := range c.Tenants {
+		if strings.Contains(tenant, "_") {
+			bad("tenant %q must not contain '_' (it delimits fg_<tenant>_<secret>)", tenant)
+		}
 		if _, ok := c.Tiers[tier]; !ok {
 			bad("tenant %q references unknown tier %q", tenant, tier)
 		}
@@ -256,6 +274,9 @@ func (c *Config) Validate() error {
 		}
 	}
 
+	if c.Router.StreamIdleTimeout <= 0 {
+		bad("router.stream_idle_timeout must be > 0")
+	}
 	br := c.Breaker
 	if br.Window <= 0 || br.Buckets <= 0 || br.MinSamples <= 0 || br.ConsecutiveFailures <= 0 ||
 		br.OpenCooldown <= 0 || br.HalfOpenMaxProbes <= 0 || br.FailureThreshold <= 0 || br.FailureThreshold > 1 {

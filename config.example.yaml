@@ -5,6 +5,7 @@ server:
   admin_addr: ":9090"
   read_header_timeout: 5s
   shutdown_grace: 30s
+  max_request_bytes: 4194304
 
 buffer:
   slots: 128
@@ -52,6 +53,9 @@ breaker:
   consecutive_failures: 5
   open_cooldown: 15s
   half_open_max_probes: 2
+
+router:
+  stream_idle_timeout: 30s   # abort a committed upstream that goes silent this long
 
 telemetry:
   metrics_enabled: true

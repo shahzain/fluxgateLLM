@@ -88,6 +88,7 @@ type Lease struct {
 	tenant   string       // redis backend
 	promptEs int          // estimated prompt tokens
 	reserved int          // promptEst + outputReserve
+	canceled bool         // set by Cancel before the (single) backend commit
 }
 
 // Commit reconciles the reservation against actual usage. If actualPrompt >
@@ -107,8 +108,24 @@ func (l *Lease) Commit(actualPrompt, actualOutput int) {
 	l.backend.commit(l, actualPrompt, actualOutput)
 }
 
+// Cancel releases the whole reservation (promptEst + outputReserve, capped at
+// burst) because no inference ran, e.g. every upstream failed before the
+// first token. The RPM token stays consumed: the request did arrive. It
+// shares Commit's idempotence guard, so whichever of Commit/Cancel runs
+// first wins and later calls (including a deferred Commit) are no-ops.
+func (l *Lease) Cancel() {
+	if l == nil || !l.done.CompareAndSwap(false, true) {
+		return
+	}
+	l.canceled = true // happens-before backend.commit: same goroutine
+	l.backend.commit(l, 0, 0)
+}
+
 // actualTotal applies the authoritative-prompt rule.
 func (l *Lease) actualTotal(actualPrompt, actualOutput int) int {
+	if l.canceled {
+		return 0
+	}
 	if actualPrompt > 0 {
 		return actualPrompt + actualOutput
 	}
