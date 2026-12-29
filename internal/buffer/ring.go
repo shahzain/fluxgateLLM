@@ -8,6 +8,7 @@ import (
 	"sync"
 	"sync/atomic"
 	"time"
+	"unsafe"
 
 	"github.com/fluxgate-llm/fluxgate-llm/internal/protocol"
 )
@@ -88,6 +89,9 @@ var Counters struct {
 	SlowEvicted   atomic.Int64 // evicted by the stall timer
 	WriteTimeouts atomic.Int64 // evicted by a write deadline
 	RingsInUse    atomic.Int64
+	// RingBytesBound is the sum of the worst-case memory bound (slot array +
+	// MaxBufferedBytes of delta text) of every checked-out ring.
+	RingBytesBound atomic.Int64
 }
 
 var ringPool = sync.Pool{New: func() any {
@@ -112,6 +116,7 @@ type Ring struct {
 	evicted    bool
 	closed     bool
 	coalesced  int64
+	accounted  int64 // bytes added to Counters.RingBytesBound for this checkout
 
 	notEmpty chan struct{}
 	notFull  chan struct{}
@@ -128,6 +133,8 @@ func NewRing(cfg Config) *Ring {
 	} else {
 		r.slots = r.slots[:cfg.Slots]
 	}
+	r.accounted = int64(cfg.Slots)*int64(unsafe.Sizeof(protocol.CanonicalEvent{})) + int64(cfg.MaxBufferedBytes)
+	Counters.RingBytesBound.Add(r.accounted)
 	Counters.RingsInUse.Add(1)
 	return r
 }
@@ -149,6 +156,8 @@ func (r *Ring) Release() {
 	r.mu.Unlock()
 	drain(r.notEmpty)
 	drain(r.notFull)
+	Counters.RingBytesBound.Add(-r.accounted)
+	r.accounted = 0
 	Counters.RingsInUse.Add(-1)
 	ringPool.Put(r)
 }

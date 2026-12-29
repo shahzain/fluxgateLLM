@@ -22,16 +22,20 @@ const (
 
 // Options are the server-wide defaults; per-request X-Mock-* headers override them.
 type Options struct {
-	Provider       string        // default format for the route-agnostic POST /stream
-	TTFT           time.Duration // mean prefill delay before the first byte
-	TTFTJitter     time.Duration
-	TPS            float64 // tokens emitted per second (<=0 means unpaced)
-	Tokens         int     // default output length
-	ErrorRate      float64 // probability of a random 503/429
-	StallRate      float64 // probability of a StallFor hang before the first token
-	StallFor       time.Duration
-	KeepAliveEvery int // emit a ": keep-alive" comment every N tokens (0 disables)
-	Seed           uint64
+	Provider   string        // default format for the route-agnostic POST /stream
+	TTFT       time.Duration // mean prefill delay before the first byte
+	TTFTJitter time.Duration
+	TPS        float64 // tokens emitted per second (<=0 means unpaced)
+	Tokens     int     // default output length
+	// UnpacedAtTokens, when > 0, emits streams of at least this many tokens
+	// unpaced (a firehose), so slow-reader tests can fill socket buffers
+	// regardless of timer granularity. X-Mock-TPS still overrides.
+	UnpacedAtTokens int
+	ErrorRate       float64 // probability of a random 503/429
+	StallRate       float64 // probability of a StallFor hang before the first token
+	StallFor        time.Duration
+	KeepAliveEvery  int // emit a ": keep-alive" comment every N tokens (0 disables)
+	Seed            uint64
 }
 
 // DefaultOptions mirrors the CLI defaults.
@@ -196,6 +200,9 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, routeFormat strin
 		tokens = n
 	}
 	tps := s.opts.TPS
+	if s.opts.UnpacedAtTokens > 0 && tokens >= s.opts.UnpacedAtTokens {
+		tps = 0
+	}
 	if v, ok := headerFloat(r, "X-Mock-TPS"); ok {
 		tps = v
 	}

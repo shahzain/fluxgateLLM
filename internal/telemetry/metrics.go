@@ -85,6 +85,7 @@ var (
 	descEvicted   = prometheus.NewDesc("fluxgate_slow_consumer_evictions_total", "Streams evicted because the client stalled past MaxClientStall.", nil, nil)
 	descWriteTO   = prometheus.NewDesc("fluxgate_write_timeouts_total", "Streams ended by a write/flush deadline.", nil, nil)
 	descRings     = prometheus.NewDesc("fluxgate_ring_buffers_in_use", "Ring buffers currently checked out of the pool.", nil, nil)
+	descRingBytes = prometheus.NewDesc("fluxgate_ring_buffer_pool_bytes", "Worst-case bytes (slot array + MaxBufferedBytes) bound by checked-out ring buffers.", nil, nil)
 )
 
 func (bufferCollector) Describe(ch chan<- *prometheus.Desc) {
@@ -92,6 +93,7 @@ func (bufferCollector) Describe(ch chan<- *prometheus.Desc) {
 	ch <- descEvicted
 	ch <- descWriteTO
 	ch <- descRings
+	ch <- descRingBytes
 }
 
 func (bufferCollector) Collect(ch chan<- prometheus.Metric) {
@@ -99,6 +101,7 @@ func (bufferCollector) Collect(ch chan<- prometheus.Metric) {
 	ch <- prometheus.MustNewConstMetric(descEvicted, prometheus.CounterValue, float64(buffer.Counters.SlowEvicted.Load()))
 	ch <- prometheus.MustNewConstMetric(descWriteTO, prometheus.CounterValue, float64(buffer.Counters.WriteTimeouts.Load()))
 	ch <- prometheus.MustNewConstMetric(descRings, prometheus.GaugeValue, float64(buffer.Counters.RingsInUse.Load()))
+	ch <- prometheus.MustNewConstMetric(descRingBytes, prometheus.GaugeValue, float64(buffer.Counters.RingBytesBound.Load()))
 }
 
 // ---- circuit breakers ------------------------------------------------------

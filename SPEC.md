@@ -3,7 +3,7 @@
 ## 1. Mission & Strategic Goal (What We Are Trying to Achieve)
 
 ### 1.1 Engineering Purpose
-`fluxgate-llm` is a production-grade, high-concurrency L7 inference streaming gateway written in Go 1.27 (`go1.27.5+`). It sits between thousands of concurrent AI clients/agents (over HTTP/1.1 & HTTP/2 Server-Sent Events) and upstream LLM inference clusters (OpenAI, Anthropic, Gemini, vLLM, SGLang, or synthetic fault-injecting upstreams).
+`fluxgate-llm` is a production-grade, high-concurrency L7 inference streaming gateway written in Go 1.26+ (developed on `go1.26.4`). It sits between thousands of concurrent AI clients/agents (over HTTP/1.1 & HTTP/2 Server-Sent Events) and upstream LLM inference clusters (OpenAI, Anthropic, Gemini, vLLM, SGLang, or synthetic fault-injecting upstreams).
 
 ### 1.2 The Four Production Failures We Are Solving
 Standard reverse proxies (NGINX, Envoy, basic Go `httputil.ReverseProxy`) are designed for short-lived HTTP request/response cycles or static byte streams—not 30-to-180-second stateful LLM token streams where every generated token costs expensive GPU HBM/compute time. Under heavy load, naive LLM gateways fail in four specific ways:

@@ -1,0 +1,21 @@
+# Gateway config for manual chaos runs against two local mock upstreams:
+#   go run ./cmd/mock-upstream --addr 127.0.0.1:9001 --provider openai --error-rate 0.01 --stall-rate 0.01 --unpaced-at-tokens 1000
+#   go run ./cmd/mock-upstream --addr 127.0.0.1:9002 --provider anthropic --unpaced-at-tokens 1000
+#   go run ./cmd/fluxgate --config deploy/config.chaos.yaml
+#   go run ./cmd/loadgen --concurrency 2000 --duration 30s --upstream-stats http://127.0.0.1:9001 --upstream-stats http://127.0.0.1:9002
+server:
+  listen_addr: "127.0.0.1:8080"
+  admin_addr: "127.0.0.1:9090"
+  h2c: true
+  http2_max_concurrent_streams: 20000
+buffer:
+  max_client_stall: 1s
+tiers:
+  chaos: { rpm: 1000000000, burst_rpm: 100000000, tpm: 1000000000, burst_tpm: 100000000 }
+tenants:
+  chaos: chaos
+upstreams:
+  - { name: primary-openai, provider: openai, base_url: "http://127.0.0.1:9001", model: gpt-mock, ttft_timeout: 500ms, priority: 1, h2c: true }
+  - { name: secondary-anthropic, provider: anthropic, base_url: "http://127.0.0.1:9002", model: claude-mock, ttft_timeout: 5s, priority: 2, h2c: true }
+telemetry:
+  otlp_endpoint: "http://localhost:4318/v1/traces"

@@ -21,6 +21,7 @@ import (
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 
 	"github.com/fluxgate-llm/fluxgate-llm/internal/config"
+	"github.com/fluxgate-llm/fluxgate-llm/internal/httpx"
 	"github.com/fluxgate-llm/fluxgate-llm/internal/proxy"
 	"github.com/fluxgate-llm/fluxgate-llm/internal/ratelimit"
 	"github.com/fluxgate-llm/fluxgate-llm/internal/router"
@@ -127,6 +128,8 @@ func serve(ctx context.Context, sc config.ServerConfig, log *slog.Logger, public
 	// write deadline inside internal/buffer.
 	pubSrv := &http.Server{Handler: public, ReadHeaderTimeout: sc.ReadHeaderTimeout, IdleTimeout: 120 * time.Second}
 	admSrv := &http.Server{Handler: admin, ReadHeaderTimeout: sc.ReadHeaderTimeout}
+	httpx.ConfigureServer(pubSrv, sc.H2C, sc.HTTP2MaxConcurrentStreams)
+	httpx.ConfigureServer(admSrv, sc.H2C, 0)
 
 	errc := make(chan error, 2)
 	var wg sync.WaitGroup

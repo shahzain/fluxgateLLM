@@ -6,6 +6,8 @@ server:
   read_header_timeout: 5s
   shutdown_grace: 30s
   max_request_bytes: 4194304
+  h2c: true                          # cleartext HTTP/2 (prior knowledge) alongside HTTP/1.1
+  http2_max_concurrent_streams: 10000
 
 buffer:
   slots: 128
@@ -37,6 +39,7 @@ upstreams:
     model: gpt-mock
     ttft_timeout: 2s
     priority: 1
+    h2c: false                       # dial this upstream with cleartext HTTP/2 (http:// URLs only)
   - name: secondary-anthropic
     provider: anthropic
     base_url: http://127.0.0.1:9002

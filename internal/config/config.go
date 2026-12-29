@@ -21,6 +21,10 @@ type ServerConfig struct {
 	ReadHeaderTimeout time.Duration `yaml:"read_header_timeout"`
 	ShutdownGrace     time.Duration `yaml:"shutdown_grace"`
 	MaxRequestBytes   int64         `yaml:"max_request_bytes"`
+	// H2C enables cleartext HTTP/2 (prior knowledge) alongside HTTP/1.1.
+	H2C bool `yaml:"h2c"`
+	// HTTP2MaxConcurrentStreams caps concurrent streams per h2 connection.
+	HTTP2MaxConcurrentStreams int `yaml:"http2_max_concurrent_streams"`
 }
 
 // BufferConfig configures the per-stream ring buffer and backpressure.
@@ -57,6 +61,9 @@ type UpstreamConfig struct {
 	Model       string        `yaml:"model"`
 	TTFTTimeout time.Duration `yaml:"ttft_timeout"`
 	Priority    int           `yaml:"priority"`
+	// H2C dials this upstream with cleartext HTTP/2 (prior knowledge). Only
+	// meaningful for http:// base URLs whose server speaks h2c.
+	H2C bool `yaml:"h2c"`
 }
 
 // BreakerConfig configures the per-upstream circuit breaker.
@@ -106,6 +113,9 @@ func Default() Config {
 			ReadHeaderTimeout: 5 * time.Second,
 			ShutdownGrace:     30 * time.Second,
 			MaxRequestBytes:   4 << 20,
+			H2C:               true,
+
+			HTTP2MaxConcurrentStreams: 10000,
 		},
 		Buffer: BufferConfig{
 			Slots:                  128,
@@ -202,6 +212,15 @@ func (c *Config) ApplyEnv(getenv func(string) string) error {
 	num("FLUXGATE_BUFFER_SLOTS", &c.Buffer.Slots)
 	num("FLUXGATE_MAX_BUFFERED_BYTES", &c.Buffer.MaxBufferedBytes)
 	str("FLUXGATE_OTLP_ENDPOINT", &c.Telemetry.OTLPEndpoint)
+	num("FLUXGATE_HTTP2_MAX_CONCURRENT_STREAMS", &c.Server.HTTP2MaxConcurrentStreams)
+	if v := getenv("FLUXGATE_H2C"); v != "" {
+		b, err := strconv.ParseBool(v)
+		if err != nil {
+			errs = append(errs, fmt.Errorf("config: FLUXGATE_H2C: %w", err))
+		} else {
+			c.Server.H2C = b
+		}
+	}
 	return errors.Join(errs...)
 }
 

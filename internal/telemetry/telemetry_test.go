@@ -45,7 +45,7 @@ func TestMetricsExposeAllSeriesOnDedicatedRegistry(t *testing.T) {
 		"fluxgate_active_streams", "fluxgate_requests_total", "fluxgate_failover_total",
 		"fluxgate_circuit_breaker_state", "fluxgate_coalesced_tokens_total",
 		"fluxgate_slow_consumer_evictions_total", "fluxgate_write_timeouts_total",
-		"fluxgate_ring_buffers_in_use", "fluxgate_tokens_reserved_total",
+		"fluxgate_ring_buffers_in_use", "fluxgate_ring_buffer_pool_bytes", "fluxgate_tokens_reserved_total",
 		"fluxgate_tokens_refunded_total", "fluxgate_tokens_overdrafted_total",
 		"fluxgate_ratelimit_rejected_total")
 	if err != nil {

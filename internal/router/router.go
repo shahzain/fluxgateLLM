@@ -20,6 +20,7 @@ import (
 
 	"github.com/fluxgate-llm/fluxgate-llm/internal/buffer"
 	"github.com/fluxgate-llm/fluxgate-llm/internal/config"
+	"github.com/fluxgate-llm/fluxgate-llm/internal/httpx"
 	"github.com/fluxgate-llm/fluxgate-llm/internal/protocol"
 	"github.com/fluxgate-llm/fluxgate-llm/internal/telemetry"
 )
@@ -119,8 +120,8 @@ type Router struct {
 }
 
 // newTransport builds the dedicated, tuned transport for one upstream.
-func newTransport(ttft time.Duration) *http.Transport {
-	return &http.Transport{
+func newTransport(ttft time.Duration, h2c bool) *http.Transport {
+	tr := &http.Transport{
 		Proxy: http.ProxyFromEnvironment,
 		DialContext: (&net.Dialer{
 			Timeout:   3 * time.Second,
@@ -134,6 +135,18 @@ func newTransport(ttft time.Duration) *http.Transport {
 		ForceAttemptHTTP2:     true,
 		DisableCompression:    true, // SSE must stream unbuffered, never gzip'd
 	}
+	if h2c {
+		httpx.UseH2C(tr)
+		// Bound upstream-side buffering per stream. With the 1 MiB defaults, a
+		// handful of streams whose clients are frozen can each park ~1 MiB in
+		// the shared connection window and head-of-line block every other
+		// stream multiplexed on the same upstream connection.
+		tr.HTTP2 = &http.HTTP2Config{
+			MaxReceiveBufferPerStream:     128 << 10,
+			MaxReceiveBufferPerConnection: 128 << 20,
+		}
+	}
+	return tr
 }
 
 // New builds a Router. Upstreams are tried in ascending Priority (ties keep
@@ -159,7 +172,7 @@ func New(o Options) (*Router, error) {
 		if _, err := protocol.NewCodec(c.Provider); err != nil {
 			return nil, err
 		}
-		tr := newTransport(c.TTFTTimeout)
+		tr := newTransport(c.TTFTTimeout, c.H2C)
 		u := &upstream{
 			cfg:     c,
 			base:    strings.TrimRight(c.BaseURL, "/"),

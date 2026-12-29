@@ -19,6 +19,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/fluxgate-llm/fluxgate-llm/internal/httpx"
 	"github.com/fluxgate-llm/fluxgate-llm/internal/mockupstream"
 )
 
@@ -40,6 +41,8 @@ func run(args []string) error {
 	fs.IntVar(&opts.Tokens, "tokens", opts.Tokens, "default output length when the request has no max_tokens")
 	fs.Float64Var(&opts.ErrorRate, "error-rate", 0, "probability of an injected 503/429")
 	fs.Float64Var(&opts.StallRate, "stall-rate", 0, "probability of hanging 10s before the first token")
+	fs.IntVar(&opts.UnpacedAtTokens, "unpaced-at-tokens", 0, "emit streams of at least this many tokens unpaced (0 = never)")
+	http1Only := fs.Bool("http1-only", false, "disable cleartext HTTP/2 (h2c)")
 	fs.Uint64Var(&opts.Seed, "seed", opts.Seed, "random seed")
 	if err := fs.Parse(args); err != nil {
 		return err
@@ -60,6 +63,7 @@ func run(args []string) error {
 		Handler:           mockupstream.NewServer(opts).Handler(),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
+	httpx.ConfigureServer(srv, !*http1Only, 100000)
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
