@@ -18,13 +18,13 @@ func ReserveOutput(maxTokens int) int {
 	return ReserveOutputWith(maxTokens, DefaultOutputReserve, MaxOutputReserveCap)
 }
 
-// ReserveOutputWith returns clamp(maxTokens, def, limit); a non-positive
-// maxTokens reserves def.
+// ReserveOutputWith returns the output reservation: def when maxTokens <= 0,
+// maxTokens itself when 0 < maxTokens <= limit, and limit when it exceeds it.
 func ReserveOutputWith(maxTokens, def, limit int) int {
-	if maxTokens <= 0 || maxTokens < def {
+	switch {
+	case maxTokens <= 0:
 		return def
-	}
-	if maxTokens > limit {
+	case maxTokens > limit:
 		return limit
 	}
 	return maxTokens

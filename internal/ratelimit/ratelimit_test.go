@@ -422,7 +422,7 @@ func TestEstimator(t *testing.T) {
 }
 
 func TestReserveOutput(t *testing.T) {
-	for in, want := range map[int]int{-5: 512, 0: 512, 100: 512, 512: 512, 1000: 1000, 4096: 4096, 100000: 4096} {
+	for in, want := range map[int]int{-5: 512, 0: 512, 1: 1, 100: 100, 512: 512, 1000: 1000, 4096: 4096, 4097: 4096, 100000: 4096} {
 		if got := ReserveOutput(in); got != want {
 			t.Errorf("ReserveOutput(%d)=%d want %d", in, got, want)
 		}

@@ -158,7 +158,7 @@ Even when popping from the ring buffer, `http.ResponseWriter.Write()` + `Flush()
 
 #### Fast Token Estimator (`estimator.go`)
 - Pre-flight input estimation must run in `< 50 microseconds` with **zero heap allocations**: count UTF-8 bytes across `messages[].content` and tool schemas (`estimatedPromptTokens = (asciiBytes + 3) / 4 + nonAsciiRunes * 2` + `4 * numMessages` framing overhead).
-- Output reservation: `reservedOutput = clamp(req.MaxTokens, DefaultOutputReserve=512, MaxOutputReserveCap=4096)`. If `req.MaxTokens == 0`, reserve `DefaultOutputReserve` (`512`).
+- Output reservation: `reservedOutput = req.MaxTokens` when `0 < req.MaxTokens <= MaxOutputReserveCap` (so `max_tokens=100` reserves `100`); `MaxOutputReserveCap=4096` when `req.MaxTokens > 4096`; `DefaultOutputReserve=512` when `req.MaxTokens <= 0` (omitted).
 - Total pre-flight token charge = `estimatedPromptTokens + reservedOutput`.
 
 #### Reservation Lease & Atomic Refund (`sharded_memory.go`)
