@@ -66,7 +66,7 @@ make test-redis          # FLUXGATE_REDIS_ADDR=localhost:6379 go test -tags redi
 make down
 ```
 
-> The compose file and the dashboard were validated statically (`docker compose config`, JSON parse) but not brought up on the benchmark machine, because Docker was not running there. See "Not measured" in `docs/benchmarks.md`.
+> Verified on the benchmark machine: all four containers start, the Redis-backed limiter tests pass against the live container, Grafana is healthy with the dashboard provisioned, and the Jaeger UI responds. Not yet verified: Prometheus scraping a live gateway (the target was `down` because no gateway was running) and trace export from a live gateway to Jaeger. See "Not measured" in `docs/benchmarks.md`.
 
 ## Make targets
 

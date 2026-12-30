@@ -10,7 +10,7 @@ Every number on this page was measured on the machine below by the commands show
 | RAM | 64 GB (65,168 MB reported) |
 | OS | Windows 11 Pro 10.0.22631 (build 22631) |
 | Go | go1.26.4 windows/amd64 |
-| Docker | Docker 29.6.2 installed, **daemon not running during this session**, so the compose stack and the Redis test were *not* exercised (see "Not measured") |
+| Docker | Docker 29.6.2. The daemon was off during the benchmark runs; the compose stack and Redis tests were run afterwards (see "Not measured") |
 
 **Important caveat:** loadgen, fluxgate and both mock upstreams all run on this single laptop CPU. Past a few thousand streams the box is saturated, and the latencies below measure CPU contention across four processes as much as the gateway. The pass/fail resource assertions (leaks, bounded heap, drain) are unaffected.
 
@@ -109,6 +109,7 @@ At 2,000 streams:
 
 ## Not measured
 
-- `docker compose up` (Prometheus, Grafana, Jaeger, Redis) and `FLUXGATE_REDIS_ADDR=localhost:6379 go test -tags redis ./internal/ratelimit`: the Docker daemon was not running. The compose file passes `docker compose config -q`, and the dashboard JSON parses, but neither has been run against live containers. The Redis test has only been compile-checked (`verify.sh` step 4).
+- Compose stack, checked after the benchmark runs: Prometheus, Grafana, Jaeger and Redis start, Grafana reports healthy with the "Fluxgate LLM Golden Signals" dashboard provisioned, and the Jaeger UI answers. `FLUXGATE_REDIS_ADDR=localhost:6379 go test -race -tags redis ./internal/ratelimit` passes, including the two Redis-backed tests (`TestRedisReserveRefundAndRejection`, `TestRedisAdmissionBoundAcrossClients`).
+- Still unchecked: Prometheus scraping a running gateway at `host.docker.internal:9090` (the target was `down` with no gateway running), whether the dashboard panels show data under load, and OTLP trace export from a live gateway to Jaeger.
 - Linux numbers, a separate load-generator host, and runs longer than 45 s.
 - TTFT/TPOT against real providers (everything here is the synthetic mock).
